@@ -1,0 +1,138 @@
+proxy-providers:
+  provider1:
+    type: http
+    url: ""
+    interval: 86400
+    #proxy: DIRECT
+    header:
+      User-Agent:
+        - "ClashMetaForAndroid/9.9.9.Meta"
+        #- "clash-verge/v9.9.9"
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 300
+    override:
+      additional-prefix: "p1 |"
+
+mode: rule
+#global-ua: clash.meta
+mixed-port: 7890
+log-level: info
+ipv6: false
+bind-address: "*"
+allow-lan: false
+#lan-allowed-ips:
+  #- 127.0.0.1/8
+  #- 10.0.0.0/8
+  #- 172.16.0.0/12
+  #- 192.168.0.0/16
+  #- fe80::/10
+
+#secret: ""
+#external-controller: "0.0.0.0:9090"
+#external-ui: ui
+#external-ui-url: "https://github.com/MetaCubeX/metacubexd/archive/refs/heads/gh-pages.zip"
+
+#geodata-mode: true
+#geo-auto-update: true
+#geo-update-interval: 24
+#geox-url:
+  #geoip: "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat"
+  #geosite: "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat"
+  #mmdb: "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/country.mmdb"
+  #asn: "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb"
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: false
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+  #force-domain:
+    #- +.v2ex.com
+  skip-domain:
+    - Mijia Cloud
+
+#tun:
+  #enable: false
+  #stack: mixed
+  #dns-hijack:
+    #- any:53
+    #- tcp://any:53
+  #auto-route: true
+  #auto-redirect: true
+  #auto-detect-interface: true
+  #strict-route: false
+
+dns:
+  enable: true
+  ipv6: false
+  prefer-h3: false
+  #use-hosts: false
+  #use-system-hosts: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  #fake-ip-filter-mode: blacklist
+  fake-ip-filter:
+    #- rule-set:fakeip-filter
+    - geosite:private
+    - +.market.xiaomi.com
+    #- geosite:tracker
+  default-nameserver:
+    - system
+    - tls://223.5.5.5
+    - tls://223.6.6.6
+  nameserver:
+    - https://1.1.1.1/dns-query
+    - https://8.8.8.8/dns-query
+  proxy-server-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  direct-nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  respect-rules: true
+  #direct-nameserver-follow-policy: true
+  #nameserver-policy:
+    #geosite:cn:
+      #- https://dns.alidns.com/dns-query
+      #- https://doh.pub/dns-query
+
+proxy-groups:
+  - { name: 🚀, type: select, proxies: [DIRECT], include-all: true }
+  - { name: 💦, type: select, proxies: [🚀, DIRECT], include-all: true }
+  - { name: 🎯, type: select, proxies: [DIRECT, 🚀] }
+  - { name: 🛑, type: select, proxies: [REJECT, DIRECT, 🚀] }
+
+rules:
+  - GEOSITE,private,DIRECT
+  - GEOIP,private,DIRECT,no-resolve
+  - RULE-SET,AWAvenue-Ads-Rule,🛑
+  - DOMAIN-KEYWORD,hanime1,💦
+  - GEOSITE,google,🚀
+  - GEOIP,google,🚀,no-resolve
+  - GEOSITE,cn,🎯
+  - GEOIP,CN,🎯,no-resolve
+  - MATCH,🚀
+
+rule-providers:
+  #fakeip-filter:
+    #type: http
+    #behavior: classical
+    #url: "https://raw.githubusercontent.com/wwqgtxx/clash-rules/release/fakeip-filter.list"
+    #path: ./ruleset/fakeip-filter.yaml
+    #interval: 86400
+  AWAvenue-Ads-Rule:
+    type: http
+    behavior: classical
+    url: https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash-Classical.yaml
+    #path: ./ruleset/AWAvenue-Ads-Rule.yaml
+    interval: 86400
